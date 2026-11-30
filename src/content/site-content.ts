@@ -110,7 +110,6 @@ export const LOYALTY = {
   howTitle: "Comment utiliser vos points ?",
   how: "Lors de votre prochaine réservation, si vous avez accumulé au moins 1 000 points, une remise vous sera automatiquement proposée. Chaque tranche de 100 points équivaut à 1 € de réduction.",
   example: "Exemple : avec un capital de 1 200 points, vous bénéficierez d’une remise de 12 €.",
-  soon: "Le programme de fidélité arrive bientôt dans votre espace client.",
 };
 
 /** Mobile application section (client design). Store badges appear only with real URLs. */
@@ -124,7 +123,6 @@ export const APP = {
     { icon: "pin" as const, title: "Infos pratiques", text: "Adresse, plan d’accès et contact de l’accueil à portée de main." },
   ],
   available: "Application gratuite, sur iPhone et Android.",
-  soon: "Bientôt disponible sur iPhone et Android.",
 };
 
 /** Latest Google reviews supplied with the design (« relevés le 13 nov. 2026 »), newest first. */

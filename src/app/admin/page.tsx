@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader } from "@/components/ui/layout/PageHeader";
 import { FilterBar } from "@/components/ui/forms/FilterBar";
 import { TextField } from "@/components/ui/forms/TextField";
 import { Select } from "@/components/ui/forms/Select";
-import { StatTile } from "@/components/ui/data/StatTile";
-import { DataTable } from "@/components/ui/data/DataTable";
-import { Card } from "@/components/ui/layout/Card";
 import { formatCents } from "@/components/ui/lib/format";
 import { AccessDenied } from "@/components/admin/AccessDenied";
+import { LineIcon, type LineIconName } from "@/components/site/pages/LineIcon";
 import { routes } from "@/config/site";
 import { db } from "@/server/db/client";
 import { adminActor } from "@/modules/admin/page-guard";
@@ -18,6 +15,23 @@ import { param, type SearchParams } from "@/modules/admin/list";
 export const metadata: Metadata = { title: "Tableau de bord" };
 
 const fr = (d: string) => d.split("-").reverse().join("/");
+const longDate = () => new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).format(new Date());
+
+function Kpi({ icon, label, value, hint, href, tone = "default" }: { icon: LineIconName; label: string; value: string; hint?: React.ReactNode; href?: string; tone?: "default" | "accent" | "alert" }) {
+  const body = (
+    <>
+      <span className="adm-kpi__ico"><LineIcon name={icon} /></span>
+      <span className="adm-kpi__label">{label}</span>
+      <span className="adm-kpi__value">{value}</span>
+      {hint ? <span className="adm-kpi__hint">{hint}</span> : null}
+    </>
+  );
+  return href ? (
+    <Link href={href} className={`adm-kpi adm-kpi--${tone} adm-kpi--link`}>{body}</Link>
+  ) : (
+    <div className={`adm-kpi adm-kpi--${tone}`}>{body}</div>
+  );
+}
 
 export default async function AdminDashboard({ searchParams }: PageProps<"/admin">) {
   const actor = await adminActor("DASHBOARD_VIEW");
@@ -25,41 +39,91 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
   const sp = (await searchParams) as SearchParams;
   const f = { parking: param(sp, "parking"), from: param(sp, "du"), to: param(sp, "au") };
   const [k, parkings] = await Promise.all([dashboard(actor, f), db().parking.findMany({ where: { archivedAt: null }, select: { slug: true, name: true }, orderBy: { name: "asc" } })]);
-  const link = (href: string, text: string) => <Link className="text-primary underline" href={href}>{text}</Link>;
+  const toHandle = k.pendingRequests + k.newContacts;
+  const shortcuts: { icon: LineIconName; label: string; href: string }[] = [
+    { icon: "calendar", label: "Réservations", href: `${routes.admin}/reservations` },
+    { icon: "card", label: "Paiements", href: `${routes.admin}/paiements` },
+    { icon: "mail", label: "Demandes de contact", href: `${routes.admin}/contacts` },
+    { icon: "file", label: "Rapports", href: `${routes.admin}/rapports` },
+  ];
   return (
-    <>
-      <PageHeader title="Tableau de bord" description="Indicateurs calculés en direct depuis la base de données." breadcrumbs={[{ label: "Back-office" }]} />
-      <h2 className="mt-0">Aujourd’hui</h2>
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile label="Arrivées prévues" value={String(k.arrivals)} hint="Réservations confirmées" />
-        <StatTile label="Départs prévus" value={String(k.departures)} />
-        <StatTile label="Véhicules sur site" value={String(k.present)} />
-        <StatTile label="À traiter" value={String(k.pendingRequests + k.newContacts)} hint={<>{link(`${routes.admin}/reservations`, `${k.pendingRequests} annulation(s)`)} · {link(`${routes.admin}/contacts`, `${k.newContacts} contact(s)`)}</>} />
-      </div>
-      <h2>Période</h2>
-      <FilterBar action={routes.admin} resetHref={routes.admin} label="Période et parking" submitLabel="Afficher">
-        <Select label="Parking" name="parking" defaultValue={f.parking} placeholder="Tous" options={parkings.map((p) => ({ value: p.slug, label: p.name }))} />
-        <TextField label="Du" name="du" type="date" defaultValue={k.period.from} />
-        <TextField label="au" name="au" type="date" defaultValue={k.period.to} />
-      </FilterBar>
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatTile label="Chiffre d’affaires encaissé" value={formatCents(k.revenue)} hint={`Paiements moins remboursements, du ${fr(k.period.from)} au ${fr(k.period.to)}`} />
-        <StatTile label="Réservations confirmées" value={String(k.confirmed)} hint={`${k.created} créée(s), ${k.cancelled} annulée(s)`} />
-        <StatTile label="Panier moyen" value={k.confirmed ? formatCents(k.averageCents) : "—"} hint={k.confirmed ? `${k.averageDays} jour(s) en moyenne` : "Aucune réservation confirmée"} />
-      </div>
-      <Card title="Occupation actuelle" titleAs="h2">
-        <DataTable
-          caption="Occupation actuelle par formule"
-          rows={k.occupancy}
-          rowKey={(o) => o.id}
-          empty={<p className="m-0 text-text-secondary">Aucun site ouvert à la réservation.</p>}
-          columns={[
-            { key: "offer", header: "Formule", cell: (o) => o.label },
-            { key: "used", header: "Places occupées ou réservées maintenant", align: "end", cell: (o) => `${o.used} / ${o.capacity}` },
-            { key: "rate", header: "Taux", align: "end", cell: (o) => (o.capacity ? `${Math.round((o.used / o.capacity) * 100)} %` : "—") },
-          ]}
-        />
-      </Card>
-    </>
+    <div className="adm-dash">
+      <header className="adm-hero">
+        <div>
+          <p className="adm-hero__date">{longDate()}</p>
+          <h1 className="adm-hero__title">Tableau de bord</h1>
+          <p className="adm-hero__hello">{`Bonjour ${actor.firstName}, voici l’activité du jour, calculée en direct.`}</p>
+        </div>
+        <nav className="adm-shortcuts" aria-label="Accès rapides">
+          {shortcuts.map((s) => (
+            <Link key={s.href} href={s.href}>
+              <LineIcon name={s.icon} />
+              {s.label}
+            </Link>
+          ))}
+        </nav>
+      </header>
+
+      <section aria-labelledby="today-title">
+        <h2 id="today-title" className="adm-section-title">Aujourd’hui</h2>
+        <div className="adm-kpis">
+          <Kpi icon="calendar" label="Arrivées prévues" value={String(k.arrivals)} hint="Réservations confirmées" />
+          <Kpi icon="route" label="Départs prévus" value={String(k.departures)} />
+          <Kpi icon="pin" label="Véhicules sur site" value={String(k.present)} />
+          <Kpi
+            icon="help"
+            label="À traiter"
+            value={String(toHandle)}
+            tone={toHandle ? "alert" : "default"}
+            hint={
+              <>
+                <Link href={`${routes.admin}/reservations`}>{`${k.pendingRequests} annulation(s)`}</Link>
+                {" · "}
+                <Link href={`${routes.admin}/contacts`}>{`${k.newContacts} contact(s)`}</Link>
+              </>
+            }
+          />
+        </div>
+      </section>
+
+      <section aria-labelledby="occupancy-title" className="adm-panel">
+        <h2 id="occupancy-title" className="adm-section-title">Occupation actuelle</h2>
+        {k.occupancy.length ? (
+          <ul className="adm-occ">
+            {k.occupancy.map((o) => {
+              const rate = o.capacity ? Math.round((o.used / o.capacity) * 100) : 0;
+              return (
+                <li key={o.id}>
+                  <div className="adm-occ__head">
+                    <span>{o.label}</span>
+                    <b>{o.capacity ? `${rate} %` : "—"}</b>
+                  </div>
+                  <div className="adm-occ__bar" role="meter" aria-label={`Occupation ${o.label}`} aria-valuemin={0} aria-valuemax={o.capacity} aria-valuenow={o.used} aria-valuetext={`${o.used} places sur ${o.capacity}`}>
+                    <span style={{ width: `${Math.min(rate, 100)}%` }} className={rate >= 90 ? "is-high" : undefined} />
+                  </div>
+                  <span className="adm-occ__count">{`${o.used} / ${o.capacity} places occupées ou réservées maintenant`}</span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="adm-empty">Aucun site ouvert à la réservation.</p>
+        )}
+      </section>
+
+      <section aria-labelledby="period-title">
+        <h2 id="period-title" className="adm-section-title">Période</h2>
+        <FilterBar action={routes.admin} resetHref={routes.admin} label="Période et parking" submitLabel="Afficher">
+          <Select label="Parking" name="parking" defaultValue={f.parking} placeholder="Tous" options={parkings.map((p) => ({ value: p.slug, label: p.name }))} />
+          <TextField label="Du" name="du" type="date" defaultValue={k.period.from} />
+          <TextField label="au" name="au" type="date" defaultValue={k.period.to} />
+        </FilterBar>
+        <div className="adm-kpis adm-kpis--3">
+          <Kpi icon="card" tone="accent" label="Chiffre d’affaires encaissé" value={formatCents(k.revenue)} hint={`Paiements moins remboursements, du ${fr(k.period.from)} au ${fr(k.period.to)}`} />
+          <Kpi icon="calendar" label="Réservations confirmées" value={String(k.confirmed)} hint={`${k.created} créée(s), ${k.cancelled} annulée(s)`} />
+          <Kpi icon="star" label="Panier moyen" value={k.confirmed ? formatCents(k.averageCents) : "—"} hint={k.confirmed ? `${k.averageDays} jour(s) en moyenne` : "Aucune réservation confirmée"} />
+        </div>
+      </section>
+    </div>
   );
 }

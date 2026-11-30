@@ -102,7 +102,7 @@ export function RadioDemo() {
       options={[
         { value: "alterpark", label: "ALTERPARK — avec navette" },
         { value: "altereco", label: "ALTERECO — 15 min à pied" },
-        { value: "vip", label: "Voiturier (bientôt)", disabled: true },
+        { value: "vip", label: "Voiturier", disabled: true },
       ]}
     />
   );

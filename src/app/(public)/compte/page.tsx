@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: "Mon espace client", robots: { index:
  */
 const account = routes.account;
 
-type Tile = { icon: LineIconName; title: string; text: string; href?: string; soon?: boolean };
+type Tile = { icon: LineIconName; title: string; text: string; href: string };
 
 const TILES: Tile[] = [
   { icon: "calendar", title: "Mes réservations", text: "Historique, détail et annulation", href: `${account}/reservations` },
@@ -34,8 +34,6 @@ const TILES: Tile[] = [
   { icon: "bus", title: "Comment ça marche", text: "Dépôt, navette et retour", href: routes.howItWorks },
   { icon: "help", title: "Aide et contact", text: "Une question ? Écrivez-nous", href: `${account}/support` },
   { icon: "file", title: "Conditions générales", text: "CGV ALTERPARK", href: routes.terms },
-  // Loyalty programme announced as « Bientôt » on the home page: shown, never faked.
-  { icon: "star", title: "Points de fidélité", text: "Bientôt disponible", soon: true },
 ];
 
 function TileCard({ t }: { t: Tile }) {
@@ -46,10 +44,24 @@ function TileCard({ t }: { t: Tile }) {
         <b>{t.title}</b>
         <span>{t.text}</span>
       </span>
-      {t.href ? <LineIcon name="arrow" className="acc-tile__arrow" /> : null}
+      <LineIcon name="arrow" className="acc-tile__arrow" />
     </>
   );
-  return <li>{t.href ? <a className="acc-tile" href={t.href}>{inner}</a> : <div className="acc-tile acc-tile--soon" aria-disabled="true">{inner}</div>}</li>;
+  return (
+    <li>
+      <a className="acc-tile" href={t.href}>{inner}</a>
+    </li>
+  );
+}
+
+/** « Aujourd’hui », « Demain », « Dans 5 jours » or « En cours » for the next booking. */
+function countdown(start: Date, end: Date, now = new Date()): string {
+  if (start <= now && end > now) return "En cours";
+  const day = (d: Date) => Math.floor(new Date(d.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" })).getTime() / 86_400_000);
+  const n = day(start) - day(now);
+  if (n <= 0) return "Aujourd’hui";
+  if (n === 1) return "Demain";
+  return `Dans ${n} jours`;
 }
 
 async function Dashboard() {
@@ -98,10 +110,12 @@ async function Dashboard() {
 
         <ul className="acc-stats" aria-label="En bref">
           <li>
+            <LineIcon name="calendar" className="acc-stats__ico acc-stats__ico--accent" />
             <span className="acc-stats__num">{stats.upcoming}</span>
             <span>{stats.upcoming > 1 ? "réservations à venir" : "réservation à venir"}</span>
           </li>
           <li>
+            <LineIcon name="file" className="acc-stats__ico acc-stats__ico--accent" />
             <span className="acc-stats__num">{stats.total}</span>
             <span>{stats.total > 1 ? "réservations au total" : "réservation au total"}</span>
           </li>
@@ -121,7 +135,10 @@ async function Dashboard() {
                   <h3>{next.parking.name}</h3>
                   <p className="acc-booking__offer">{next.offer.name}</p>
                 </div>
-                <Badge tone={STATUS_TONES[next.status]}>{STATUS_LABELS[next.status]}</Badge>
+                <div className="acc-booking__badges">
+                  <span className="acc-countdown">{countdown(next.startsAt, next.endsAt)}</span>
+                  <Badge tone={STATUS_TONES[next.status]}>{STATUS_LABELS[next.status]}</Badge>
+                </div>
               </header>
               <dl className="acc-booking__dates">
                 <div>

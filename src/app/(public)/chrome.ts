@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { routes, socialProfiles } from "@/config/site";
+import { features, routes, socialProfiles } from "@/config/site";
 import type { NavLink, SocialItem } from "@/components/ui/navigation/types";
 
 /* Data of the public header and footer. */
@@ -15,8 +15,8 @@ export async function publicNav(): Promise<NavLink[]> {
       children: [
         { label: "Tous nos Services Plus", href: routes.services },
         { label: "Nos nouveautés", href: "/#nouveautes" },
-        { label: "Programme de fidélité", href: "/#fidelite" },
-        { label: "Application mobile", href: "/#application" },
+        ...(features.loyalty ? [{ label: "Programme de fidélité", href: "/#fidelite" }] : []),
+        ...(features.mobileApp ? [{ label: "Application mobile", href: "/#application" }] : []),
       ],
     },
     {
