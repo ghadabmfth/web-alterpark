@@ -39,7 +39,7 @@ test("the booking switch closes and reopens the funnel", async ({ page, browser 
     await expect(page.locator(".ap-toasts")).toContainText("Paramètres enregistrés");
     await pub.goto("/reservation");
     await expect(main(pub)).toContainText("Travaux d’accès ce week-end.");
-    await expect(main(pub)).toContainText("bientôt disponible");
+    await expect(main(pub)).toContainText("La réservation en ligne n’est pas encore ouverte");
   } finally {
     await page.goto("/admin/parametres");
     await page.getByLabel("Réservation en ligne ouverte").check();

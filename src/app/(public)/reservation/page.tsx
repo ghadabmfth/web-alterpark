@@ -40,9 +40,9 @@ export default async function BookingPage() {
             /* Fully server-rendered; the search parameters prefill it after mount. */
             <BookingFunnel parkings={parkings} paymentsEnabled={paymentsConfigured()} />
           ) : (
-            <Alert tone="info" title="Réservation en ligne bientôt disponible">
+            <Alert tone="info" title="Réserver votre place">
               <p>
-                Nos parkings ouvriront prochainement à la réservation en ligne. Pour réserver dès maintenant ou pour toute question,{" "}
+                La réservation en ligne n’est pas encore ouverte. Pour réserver dès maintenant ou pour toute question,{" "}
                 <a className="text-primary underline" href={routes.contact}>contactez-nous</a>.
               </p>
             </Alert>

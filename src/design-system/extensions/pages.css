@@ -331,8 +331,6 @@ a.acc-tile:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 .acc-tile__body span { color: var(--text-secondary); font: 400 14px/20px var(--font-sans); }
 .acc-tile__arrow { flex: none; width: 20px; height: 20px; color: var(--text-muted); transition: transform var(--duration-fast), color var(--duration-fast); }
 a.acc-tile:hover .acc-tile__arrow { transform: translateX(3px); color: var(--primary); }
-.acc-tile--soon { opacity: 0.7; }
-.acc-tile--soon .acc-tile__body span { color: var(--text-muted); }
 .acc-foot { margin: 0; color: var(--text-muted); font: 400 14px/20px var(--font-sans); }
 .acc-foot a { color: var(--text-secondary); text-decoration: underline; }
 .acc-foot a:hover { color: var(--primary); }

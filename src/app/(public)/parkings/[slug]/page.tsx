@@ -60,9 +60,9 @@ export default async function ParkingPage({ params }: PageProps<"/parkings/[slug
         </Section>
       ) : (
         <Section className="pt-0 lg:pt-0 xl:pt-0">
-          <Alert tone="info" title="Réservations bientôt disponibles">
+          <Alert tone="info" title="Réserver ce parking">
             <p>
-              La réservation en ligne de ce parking ouvrira prochainement. Pour toute question, <a className="text-primary underline" href={routes.contact}>contactez-nous</a>.
+              La réservation en ligne de ce parking n’est pas encore ouverte. Pour réserver ou pour toute question, <a className="text-primary underline" href={routes.contact}>contactez-nous</a>.
             </p>
           </Alert>
         </Section>

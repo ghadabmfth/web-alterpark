@@ -15,7 +15,7 @@ import { ParkingBookingBar } from "@/components/site/ParkingBookingBar";
 import { VideoCollage } from "@/components/site/VideoCollage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationSchema } from "@/components/seo/schema";
-import { appStoreLinks, googleRating, routes } from "@/config/site";
+import { appStoreLinks, features, googleRating, routes } from "@/config/site";
 import { APP, HERO, HOW_IT_WORKS_STEPS, LOYALTY, NANTES_NEWS, RALLYE, REVIEWS } from "@/content/site-content";
 import { getParking } from "@/modules/parkings/queries";
 
@@ -26,7 +26,6 @@ export const metadata: Metadata = {
 /* Home page — client design « Accueil » (Nov. 2026), section by section. */
 export default async function HomePage() {
   const nantes = await getParking("nantes");
-  const hasApp = !!(appStoreLinks.appStore && appStoreLinks.googlePlay);
   return (
     <>
       <Hero
@@ -55,45 +54,47 @@ export default async function HomePage() {
           </Banner>
         </section>
 
-        <section id="fidelite" className="page-wrap loyalty">
-          <SectionHeading title={LOYALTY.title} subtitle={LOYALTY.subtitle} eyebrow="Bientôt" />
-          <div className="loyalty__steps">
-            <Steps variant="loyalty" items={LOYALTY.steps} titleAs="h3" />
-          </div>
-          <div className="loyalty__how">
-            <h3 className="h3 ap-h3">{LOYALTY.howTitle}</h3>
-            <p className="body ap-body">
-              {LOYALTY.how}
-              <br />
-              <strong>{LOYALTY.example}</strong>
-              <br />
-              {LOYALTY.soon}
-            </p>
-          </div>
-          <div className="end-cta">
-            <Button href={routes.booking}>Réservez maintenant</Button>
-          </div>
-        </section>
+        {features.loyalty ? (
+          <section id="fidelite" className="page-wrap loyalty">
+            <SectionHeading title={LOYALTY.title} subtitle={LOYALTY.subtitle} />
+            <div className="loyalty__steps">
+              <Steps variant="loyalty" items={LOYALTY.steps} titleAs="h3" />
+            </div>
+            <div className="loyalty__how">
+              <h3 className="h3 ap-h3">{LOYALTY.howTitle}</h3>
+              <p className="body ap-body">
+                {LOYALTY.how}
+                <br />
+                <strong>{LOYALTY.example}</strong>
+              </p>
+            </div>
+            <div className="end-cta">
+              <Button href={routes.booking}>Réservez maintenant</Button>
+            </div>
+          </section>
+        ) : null}
 
-        <section id="application" className="page-wrap">
-          <MediaSection
-            reverse
-            eyebrow={hasApp ? "Nouvelle application" : "Bientôt disponible"}
-            title={APP.title}
-            media={<AppShowcase className="app-visual" />}
-            after={
-              <>
-                <FeatureList items={APP.features} />
-                <div className="app-download">
-                  {hasApp ? <StoreBadges appStoreHref={appStoreLinks.appStore!} googlePlayHref={appStoreLinks.googlePlay!} /> : null}
-                  <p className="app-download__note">{hasApp ? APP.available : APP.soon}</p>
-                </div>
-              </>
-            }
-          >
-            <p>{APP.text}</p>
-          </MediaSection>
-        </section>
+        {features.mobileApp ? (
+          <section id="application" className="page-wrap">
+            <MediaSection
+              reverse
+              eyebrow="Nouvelle application"
+              title={APP.title}
+              media={<AppShowcase className="app-visual" />}
+              after={
+                <>
+                  <FeatureList items={APP.features} />
+                  <div className="app-download">
+                    <StoreBadges appStoreHref={appStoreLinks.appStore!} googlePlayHref={appStoreLinks.googlePlay!} />
+                    <p className="app-download__note">{APP.available}</p>
+                  </div>
+                </>
+              }
+            >
+              <p>{APP.text}</p>
+            </MediaSection>
+          </section>
+        ) : null}
 
         <section id="avis" className="page-wrap reviews">
           <div className="reviews__head">
