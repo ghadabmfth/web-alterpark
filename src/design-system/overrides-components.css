@@ -3,12 +3,8 @@
  * the verbatim files, so they win at equal specificity). Each is justified and listed in
  * docs/DECISIONS.md (ADR-005, extended 20/11/2026). Delete a rule to return to the supplied value.
  *
- * Same principle as ADR-005 (approved): the `primary` / white pair is 2.32:1,
- * below WCAG AA; we stay inside the palette with `surface` / `on-primary`.
+ * Text on orange fills is white since 30/11/2026 (client decision, ADR-024).
  */
-
-/* BookingBar « Le plus demandé » pill: white on orange → on-primary (5.6:1). */
-.ap-bk__opt-badge { color: var(--on-primary); }
 
 /* ServiceCard badge and the selected service's "dès" price: orange on white → surface (12.6:1). */
 .ap-svc__badge { color: var(--surface); }

@@ -5,12 +5,10 @@
 :root,
 [data-theme="dark"] {
   /*
-   * Accessibility. The system sets white text on orange buttons (2.32:1, below WCAG AA) at the
-   * client's request, and itself names a readable alternative. We use #313131 — the system's own
-   * `surface` value — which reaches 5.6:1 without leaving the palette.
-   * Approved 20/11/2026 (ADR-005). To follow the system literally, delete this declaration.
+   * Text on orange: white (`--on-primary` from tokens.css), as the client's design asks. The
+   * former #313131 override (ADR-005) was removed on 30/11/2026 at the client's request, knowing
+   * that white on `primary` is 2.32:1, below WCAG AA (ADR-024).
    */
-  --on-primary: #313131;
 
   /*
    * The system README sets body line-height to 26 → 32 px (`lh-body`), while the `text-body` and
