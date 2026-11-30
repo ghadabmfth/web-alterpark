@@ -375,10 +375,10 @@ a.acc-tile:hover .acc-tile__arrow { transform: translateX(3px); color: var(--pri
 .amap-legend__key--park { border-radius: 3px; background: color-mix(in srgb, var(--primary) 22%, var(--surface)); box-shadow: inset 0 0 0 2px var(--primary); }
 
 /* Floating « Mon compte » button (bottom-left, every screen size) */
-.ap-fab { position: fixed; left: var(--space-6); bottom: var(--space-6); z-index: var(--z-rail); display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: var(--surface); box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); transition: transform var(--duration-fast), background var(--duration-fast); }
+.ap-fab { position: fixed; left: var(--space-6); bottom: var(--space-6); z-index: var(--z-rail); display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: var(--surface); box-shadow: var(--shadow-elevated); transition: transform var(--duration-fast), background var(--duration-fast); }
 .ap-fab:hover { background: var(--primary-hover); transform: translateY(-3px); }
 .ap-fab:active { background: var(--primary-active); transform: none; }
-.ap-fab:focus-visible { outline: none; box-shadow: var(--shadow-focus), 0 8px 24px rgb(0 0 0 / 0.35); }
+.ap-fab:focus-visible { outline: none; box-shadow: var(--shadow-focus), var(--shadow-elevated); }
 .ap-fab__tip { position: absolute; left: calc(100% + 12px); top: 50%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--text-primary); font: 700 14px/1 var(--font-sans); white-space: nowrap; opacity: 0; transform: translate(-6px, -50%); pointer-events: none; transition: opacity var(--duration-fast), transform var(--duration-fast); box-shadow: var(--shadow-elevated); }
 .ap-fab:hover .ap-fab__tip, .ap-fab:focus-visible .ap-fab__tip { opacity: 1; transform: translate(0, -50%); }
 @media (max-width: 575px) { .ap-fab { left: var(--space-4); bottom: var(--space-4); width: 52px; height: 52px; } }
