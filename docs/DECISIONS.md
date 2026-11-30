@@ -34,6 +34,8 @@ forbidden by convention and colour literals outside `src/design-system` fail a t
 
 ## ADR-005 — Text colour on orange buttons
 
+> **Superseded by ADR-024 (30/11/2026):** text on orange fills is white again, at the client's request.
+
 The system keeps white on orange (2.32:1, fails WCAG AA) at the client's request. We use #313131,
 the system's own surface colour (5.6:1). Reverting = deleting one line in `overrides.css`.
 
@@ -268,3 +270,19 @@ step of the funnel.
   online refunds still go through Stripe. Refunds no longer depend on Stripe being configured.
 - Booking works even before Stripe is set up (on-site only); the online option appears with the keys.
 - Cancellation rules are unchanged; an unpaid on-site booking cancels with nothing to refund.
+
+## ADR-024 — White text on orange fills (30/11/2026)
+
+**Decision (client):** text and icons on the orange fill (`--primary`) are white, as in the client's
+design: buttons, booking bar, « Le plus demandé » badge, chips, pagination, floating account
+button. This uses `--on-primary` from `tokens.css` (the system's own value); the #313131 override
+of ADR-005 is removed.
+
+**Known trade-off:** white on #f6921e is 2.32:1. That is below WCAG AA (4.5:1 for text, 3:1 for
+large bold text), so these labels are harder to read for part of the visitors. The client was
+offered a darker orange for fills (#AD5A00, 4.95:1) and chose to keep the brand orange.
+
+**Tests:** the axe check skips only the `color-contrast` rule on these orange-filled elements
+(`ORANGE_FILLS` in `e2e/support/helpers.ts`). All other rules, and colour contrast on the rest of
+the page, still run. To return to an accessible pair, put `--on-primary: #313131;` back in
+`overrides.css`, or darken the fill.
