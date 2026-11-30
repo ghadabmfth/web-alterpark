@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: "Mon espace client", robots: { index:
  */
 const account = routes.account;
 
-type Tile = { icon: LineIconName; title: string; text: string; href?: string; soon?: boolean };
+type Tile = { icon: LineIconName; title: string; text: string; href: string };
 
 const TILES: Tile[] = [
   { icon: "calendar", title: "Mes réservations", text: "Historique, détail et annulation", href: `${account}/reservations` },
@@ -34,8 +34,6 @@ const TILES: Tile[] = [
   { icon: "bus", title: "Comment ça marche", text: "Dépôt, navette et retour", href: routes.howItWorks },
   { icon: "help", title: "Aide et contact", text: "Une question ? Écrivez-nous", href: `${account}/support` },
   { icon: "file", title: "Conditions générales", text: "CGV ALTERPARK", href: routes.terms },
-  // Loyalty programme announced as « Bientôt » on the home page: shown, never faked.
-  { icon: "star", title: "Points de fidélité", text: "Bientôt disponible", soon: true },
 ];
 
 function TileCard({ t }: { t: Tile }) {
@@ -46,10 +44,14 @@ function TileCard({ t }: { t: Tile }) {
         <b>{t.title}</b>
         <span>{t.text}</span>
       </span>
-      {t.href ? <LineIcon name="arrow" className="acc-tile__arrow" /> : null}
+      <LineIcon name="arrow" className="acc-tile__arrow" />
     </>
   );
-  return <li>{t.href ? <a className="acc-tile" href={t.href}>{inner}</a> : <div className="acc-tile acc-tile--soon" aria-disabled="true">{inner}</div>}</li>;
+  return (
+    <li>
+      <a className="acc-tile" href={t.href}>{inner}</a>
+    </li>
+  );
 }
 
 async function Dashboard() {

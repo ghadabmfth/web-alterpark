@@ -84,3 +84,14 @@ export const presentationVideo = "https://youtu.be/zrJMs72gTJg";
  * badges are only shown with real links (no dead « Download » button).
  */
 export const appStoreLinks: { appStore?: string; googlePlay?: string } = {};
+
+/**
+ * Features shown on the public site only once they exist (no « coming soon » labels). Loyalty: set
+ * to true when the programme is live. The app section appears as soon as both store URLs are set.
+ */
+export const features = {
+  loyalty: false,
+  get mobileApp() {
+    return !!(appStoreLinks.appStore && appStoreLinks.googlePlay);
+  },
+};

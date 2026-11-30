@@ -14,7 +14,7 @@ export function ParkingCard({ parking, headingLevel = "h3" }: { parking: Parking
       title={parking.name}
       titleAs={headingLevel}
       subtitle={parking.airportName}
-      actions={bookable ? <Badge tone="success">Réservable en ligne</Badge> : <Badge tone="info">Bientôt disponible</Badge>}
+      actions={bookable ? <Badge tone="success">Réservable en ligne</Badge> : undefined}
       footer={
         <>
           <Button href={routes.parking(parking.slug)} size="sm" variant={bookable ? "secondary" : "primary"}>
