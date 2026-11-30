@@ -58,13 +58,11 @@ export const routes = {
   admin: "/admin",
 } as const;
 
+/** Footer links (client request, 30/11/2026): legal notice, terms and FAQ only. */
 export const legalLinks = [
   { label: "Mentions légales", href: routes.legal },
   { label: "CGV", href: routes.terms },
-  { label: "Confidentialité", href: routes.privacy },
   { label: "FAQ", href: routes.faq },
-  { label: "Qui sommes-nous", href: routes.about },
-  { label: "Espace client", href: routes.account },
 ];
 
 /**

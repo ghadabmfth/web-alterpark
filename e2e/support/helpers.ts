@@ -13,12 +13,27 @@ export function day(n: number): string {
   return new Date(Date.now() + n * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
 }
 
+/*
+ * White text on the orange fill (buttons, booking bar, chips) is a client decision (ADR-024):
+ * 2.32:1, knowingly below WCAG AA. Only the colour-contrast rule skips these elements; every
+ * other rule — and colour contrast everywhere else — still applies.
+ */
+const ORANGE_FILLS = [".ap-btn--primary", ".ap-bk__bar", ".ap-bk__opt-badge", ".ap-pagination span[aria-current]", ".access-action--primary", '.access-sites a[aria-current="page"]', ".acc-countdown", ".acc-id__avatar"];
+
 export async function expectAccessible(page: Page, label: string) {
-  const results = await new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]["page"] }).include('main:not([style*="none"])')
-    // AppShowcase is one decorative image (role="img"); its inner text is part of an animated
-    // picture (WCAG 1.4.3 exception) and is measured mid-transition otherwise.
-    .exclude(".apsc").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), label).toEqual([]);
+  const axe = () =>
+    new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]["page"] })
+      .include('main:not([style*="none"])')
+      // AppShowcase is one decorative image (role="img"); its inner text is part of an animated
+      // picture (WCAG 1.4.3 exception) and is measured mid-transition otherwise.
+      .exclude(".apsc")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]);
+  const all = await axe().disableRules(["color-contrast"]).analyze();
+  let contrast = axe();
+  for (const sel of ORANGE_FILLS) contrast = contrast.exclude(sel);
+  const colours = await contrast.withRules(["color-contrast"]).analyze();
+  const violations = [...all.violations, ...colours.violations];
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), label).toEqual([]);
 }
 
 export async function expectNoHorizontalScroll(page: Page) {

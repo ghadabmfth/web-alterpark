@@ -8,7 +8,7 @@ import { copyrightYear, publicNav, socialItems } from "./chrome";
 
 export default async function PublicLayout({ children }: LayoutProps<"/">) {
   const [links, year] = await Promise.all([publicNav(), copyrightYear()]);
-  const social = socialItems();
+  const profiles = socialItems().filter((s) => s.icon !== "login");
   return (
     <>
       <div className="ap-site-top">
@@ -19,11 +19,11 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
           sticky
         />
       </div>
-      {/* The client area has its own floating button; the rail keeps the social profiles only. */}
-      {social.some((s) => s.icon !== "login") ? <SocialRail items={social.filter((s) => s.icon !== "login")} /> : null}
+      {/* The client area has its own floating button; rail and footer keep the social profiles only. */}
+      {profiles.length ? <SocialRail items={profiles} /> : null}
       <AccountFab />
       <main id="contenu">{children}</main>
-      <Footer legalLinks={legalLinks} social={social} year={year} />
+      <Footer legalLinks={legalLinks} social={profiles.length ? profiles : undefined} year={year} />
     </>
   );
 }
