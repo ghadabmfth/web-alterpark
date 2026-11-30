@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Hero } from "@/components/ui/patterns/Hero";
 import { Button } from "@/components/ui/actions/Button";
 import { accentTitle } from "@/components/ui/lib/accent-title";
@@ -45,47 +46,70 @@ export function AccessPage({ site }: { site: AccessSite }) {
         </nav>
 
         <section className="page-wrap access-card" aria-labelledby="address-title">
-          <h2 id="address-title" className="ap-sr">Adresse et contact</h2>
-          <div className="access-card__facts">
-            <p className="access-fact">
-              <LineIcon name="pin" />
-              <span>
-                <b>{site.name}</b>
-                {site.addressLines.map((l) => (
-                  <span key={l} className="block">{l}</span>
-                ))}
-              </span>
-            </p>
+          <div className="access-card__dest">
+            {site.photo ? (
+              <Image className="access-card__photo" src={site.photo.image.src} width={site.photo.image.width} height={site.photo.image.height} alt={site.photo.alt} sizes="(min-width: 1024px) 40vw, 100vw" />
+            ) : null}
+            <p className="access-card__eyebrow">Votre destination</p>
+            <div className="access-card__head">
+              <span className="access-card__pin" aria-hidden><LineIcon name="pin" /></span>
+              <div>
+                <h2 id="address-title" className="access-card__name">{site.name}</h2>
+                <p className="access-card__address">
+                  {site.addressLines.map((l) => (
+                    <span key={l} className="block">{l}</span>
+                  ))}
+                </p>
+              </div>
+            </div>
+            <div className="access-card__gps">
+              <span className="access-card__gps-label">Destination GPS</span>
+              <span className="access-card__gps-value">{site.destination}</span>
+              <CopyButton text={site.destination} label="Copier" done="Copiée" className="access-card__copy" />
+            </div>
             {site.hours ? (
-              <p className="access-fact">
-                <LineIcon name="clock" />
-                <span>
-                  <b>Accueil</b>
-                  {site.hours}
-                </span>
-              </p>
+              <ul className="access-card__chips" aria-label="Informations pratiques">
+                <li>
+                  <LineIcon name="clock" />
+                  {`Accueil ${site.hours}`}
+                </li>
+              </ul>
             ) : null}
+          </div>
+          <ul className="access-card__actions" aria-label="Ouvrir l’itinéraire">
+            <li>
+              <a className="access-tile access-tile--primary" href={directions()}>
+                <span className="access-tile__ico"><LineIcon name="route" /></span>
+                <span className="access-tile__text">
+                  <b>Itinéraire Google Maps</b>
+                  <span>Depuis votre position actuelle</span>
+                </span>
+                <LineIcon name="arrow" className="access-tile__arrow" />
+              </a>
+            </li>
+            <li>
+              <a className="access-tile" href={`https://waze.com/ul?q=${dest}&navigate=yes`}>
+                <span className="access-tile__ico"><LineIcon name="map" /></span>
+                <span className="access-tile__text">
+                  <b>Ouvrir dans Waze</b>
+                  <span>Navigation guidée sur votre téléphone</span>
+                </span>
+                <LineIcon name="arrow" className="access-tile__arrow" />
+              </a>
+            </li>
             {site.phone ? (
-              <p className="access-fact">
-                <LineIcon name="phone" />
-                <span>
-                  <b>Téléphone</b>
-                  <a href={telHref(site.phone)}>{site.phone}</a>
-                </span>
-              </p>
+              <li>
+                <a className="access-tile" href={telHref(site.phone)}>
+                  <span className="access-tile__ico"><LineIcon name="phone" /></span>
+                  <span className="access-tile__text">
+                    <b>Appeler l’accueil</b>
+                    <span>{site.phone}</span>
+                  </span>
+                  <LineIcon name="arrow" className="access-tile__arrow" />
+                </a>
+              </li>
             ) : null}
-          </div>
-          <div className="access-card__actions">
-            <a className="access-action access-action--primary" href={directions()}>
-              <LineIcon name="route" />
-              Itinéraire Google Maps
-            </a>
-            <a className="access-action" href={`https://waze.com/ul?q=${dest}&navigate=yes`}>
-              <LineIcon name="map" />
-              Ouvrir dans Waze
-            </a>
-            <CopyButton text={site.destination} />
-          </div>
+          </ul>
         </section>
 
         {site.map ? (
