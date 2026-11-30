@@ -54,6 +54,16 @@ function TileCard({ t }: { t: Tile }) {
   );
 }
 
+/** « Aujourd’hui », « Demain », « Dans 5 jours » or « En cours » for the next booking. */
+function countdown(start: Date, end: Date, now = new Date()): string {
+  if (start <= now && end > now) return "En cours";
+  const day = (d: Date) => Math.floor(new Date(d.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" })).getTime() / 86_400_000);
+  const n = day(start) - day(now);
+  if (n <= 0) return "Aujourd’hui";
+  if (n === 1) return "Demain";
+  return `Dans ${n} jours`;
+}
+
 async function Dashboard() {
   const user = await requireUser(routes.account);
   const [upcoming, stats] = hasDatabase()
@@ -100,10 +110,12 @@ async function Dashboard() {
 
         <ul className="acc-stats" aria-label="En bref">
           <li>
+            <LineIcon name="calendar" className="acc-stats__ico acc-stats__ico--accent" />
             <span className="acc-stats__num">{stats.upcoming}</span>
             <span>{stats.upcoming > 1 ? "réservations à venir" : "réservation à venir"}</span>
           </li>
           <li>
+            <LineIcon name="file" className="acc-stats__ico acc-stats__ico--accent" />
             <span className="acc-stats__num">{stats.total}</span>
             <span>{stats.total > 1 ? "réservations au total" : "réservation au total"}</span>
           </li>
@@ -123,7 +135,10 @@ async function Dashboard() {
                   <h3>{next.parking.name}</h3>
                   <p className="acc-booking__offer">{next.offer.name}</p>
                 </div>
-                <Badge tone={STATUS_TONES[next.status]}>{STATUS_LABELS[next.status]}</Badge>
+                <div className="acc-booking__badges">
+                  <span className="acc-countdown">{countdown(next.startsAt, next.endsAt)}</span>
+                  <Badge tone={STATUS_TONES[next.status]}>{STATUS_LABELS[next.status]}</Badge>
+                </div>
               </header>
               <dl className="acc-booking__dates">
                 <div>

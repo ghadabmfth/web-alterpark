@@ -3,6 +3,7 @@ import { Footer } from "@/components/ui/navigation/Footer";
 import { SocialRail } from "@/components/ui/navigation/SocialRail";
 import { RatingBadge } from "@/components/ui/content/RatingBadge";
 import { googleRating, legalLinks, routes } from "@/config/site";
+import { AccountFab } from "@/components/site/AccountFab";
 import { copyrightYear, publicNav, socialItems } from "./chrome";
 
 export default async function PublicLayout({ children }: LayoutProps<"/">) {
@@ -18,7 +19,9 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
           sticky
         />
       </div>
-      <SocialRail items={social} />
+      {/* The client area has its own floating button; the rail keeps the social profiles only. */}
+      {social.some((s) => s.icon !== "login") ? <SocialRail items={social.filter((s) => s.icon !== "login")} /> : null}
+      <AccountFab />
       <main id="contenu">{children}</main>
       <Footer legalLinks={legalLinks} social={social} year={year} />
     </>
