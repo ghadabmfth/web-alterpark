@@ -286,3 +286,13 @@ offered a darker orange for fills (#AD5A00, 4.95:1) and chose to keep the brand 
 (`ORANGE_FILLS` in `e2e/support/helpers.ts`). All other rules, and colour contrast on the rest of
 the page, still run. To return to an accessible pair, put `--on-primary: #313131;` back in
 `overrides.css`, or darken the fill.
+
+## ADR-025 — Online booking opens at Nantes (30/11/2026)
+
+**Decision (client):**
+- ALTERPARK (with shuttle): €45 incl. VAT per day, 200 places.
+- ALTERECO (15 min walk): €35 incl. VAT per day, 150 places.
+
+The prices are the client's; the capacities are a fixed choice proposed to the client and accepted. The client first asked for a capacity drawn at random every day. That was declined because it could refuse real customers or overbook the car park.
+
+**How:** the data migration `20261130100000_open_nantes_booking` sets the capacities (only where still 0), adds a `PER_DAY` rate valid from 30/11/2026 (only to an offer without an active rate) and moves the site from DRAFT to ACTIVE. It writes an audit entry `parking.open.migration`. Values already entered in the back office are never overwritten. Staff change capacities and rates in the back office afterwards (Sites et offres, Tarifs).
