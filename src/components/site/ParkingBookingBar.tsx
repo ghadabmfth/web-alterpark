@@ -9,7 +9,8 @@ import type { ParkingOfferSummary } from "@/modules/parkings/types";
 /*
  * BookingBar of a parking page. The search and the chosen service are carried to the booking
  * funnel in the URL; prices are computed by the reservation engine (Phase 5), so the cards show
- * « Tarif à l’étape suivante » until a validated rate exists.
+ * « Tarif à l’étape suivante » until a validated rate exists. Security and opening-hours perks are
+ * confirmed for Nantes only; the other sites show the payment perk alone.
  */
 export function ParkingBookingBar({ parkingSlug, offers }: { parkingSlug: string; offers: ParkingOfferSummary[] }) {
   const barOffers: BookingOffer[] = offers.map((o) => ({
@@ -27,7 +28,7 @@ export function ParkingBookingBar({ parkingSlug, offers }: { parkingSlug: string
   return (
     <BookingBar
       offers={barOffers}
-      perks={BOOKING_PERKS}
+      perks={parkingSlug === "nantes" ? BOOKING_PERKS : BOOKING_PERKS.slice(0, 1)}
       continueHref={href}
       onSearch={(s) =>
         setQuery({ parking: parkingSlug, offre: s.service, depart: s.departure.date, heureDepart: s.departure.time, retour: s.return.date, heureRetour: s.return.time })
