@@ -19,8 +19,22 @@ import { CloseIcon, MenuIcon } from "../icons/icons";
 export interface ShellNavGroup {
   title?: string;
   /** `current` defaults to matching the URL (exact, or a sub-page of a non-root section). */
-  items: { label: string; href: string; current?: boolean }[];
+  items: { label: string; href: string; current?: boolean; icon?: ReactNode }[];
 }
+
+/** Person shown at the top of the sidebar (initials avatar, role, name). */
+export interface ShellUser {
+  name: string;
+  role: string;
+}
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join("");
 
 /** The deepest item matching the path is current; the area root only matches itself. */
 function currentHref(nav: ShellNavGroup[], pathname: string, rootHref: string): string | undefined {
@@ -39,9 +53,35 @@ export interface AppShellProps {
   /** Root of the area (e.g. /admin): its link is current only on that exact page. */
   rootHref?: string;
   topbar?: ReactNode;
+  /** Person card at the top of the sidebar. */
+  user?: ShellUser;
   children: ReactNode;
   className?: string;
 }
+
+const COLLAPSE_KEY = "ap-shell-collapsed";
+let memCollapsed = false; // used when storage is blocked
+const collapseListeners = new Set<() => void>();
+const subscribeCollapse = (cb: () => void) => {
+  collapseListeners.add(cb);
+  return () => collapseListeners.delete(cb);
+};
+const readCollapsed = () => {
+  try {
+    return window.localStorage.getItem(COLLAPSE_KEY) === "1";
+  } catch {
+    return memCollapsed;
+  }
+};
+const writeCollapsed = (v: boolean) => {
+  memCollapsed = v;
+  try {
+    window.localStorage.setItem(COLLAPSE_KEY, v ? "1" : "0");
+  } catch {
+    /* ignore */
+  }
+  collapseListeners.forEach((cb) => cb());
+};
 
 const DESKTOP = "(min-width: 1024px)";
 function subscribe(cb: () => void) {
@@ -57,8 +97,9 @@ function ShellLinks({ nav, active, onNavigate }: { nav: ShellNavGroup[]; active?
       <ul>
         {g.items.map((it) => (
           <li key={it.href}>
-            <SmartLink href={it.href} aria-current={(it.current ?? it.href === active) ? "page" : undefined} onClick={onNavigate}>
-              {it.label}
+            <SmartLink href={it.href} aria-current={(it.current ?? it.href === active) ? "page" : undefined} onClick={onNavigate} data-tip={it.label}>
+              {it.icon ? <span className="ap-shell__ico" aria-hidden>{it.icon}</span> : null}
+              <span className="ap-shell__label">{it.label}</span>
             </SmartLink>
           </li>
         ))}
@@ -72,8 +113,20 @@ function CurrentShellLinks({ nav, rootHref, onNavigate }: { nav: ShellNavGroup[]
   return <ShellLinks nav={nav} active={currentHref(nav, pathname, rootHref)} onNavigate={onNavigate} />;
 }
 
-export function AppShell({ context, navLabel, nav, homeHref = "/", rootHref = "/", topbar, children, className }: AppShellProps) {
+export function AppShell({ context, navLabel, nav, homeHref = "/", rootHref = "/", topbar, user, children, className }: AppShellProps) {
   const [open, setOpen] = useState(false);
+  // Desktop only: icon-only sidebar, remembered per browser (never required to use the page).
+  const collapsed = useSyncExternalStore(subscribeCollapse, readCollapsed, () => false);
+  const toggleCollapsed = () => writeCollapsed(!collapsed);
+  // Collapsed tooltips are `position: fixed` (the sidebar scrolls): align them with the link.
+  const placeTip = (e: { target: EventTarget }) => {
+    const link = e.target instanceof Element ? e.target.closest("a") : null;
+    if (link) {
+      const r = link.getBoundingClientRect();
+      link.style.setProperty("--tip-y", `${r.top + r.height / 2}px`);
+      link.style.setProperty("--tip-x", `${r.right}px`);
+    }
+  };
   const desktop = useSyncExternalStore(subscribe, () => window.matchMedia(DESKTOP).matches, () => true);
   const burger = useRef<HTMLButtonElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -98,7 +151,7 @@ export function AppShell({ context, navLabel, nav, homeHref = "/", rootHref = "/
   }, [drawerOpen]);
 
   return (
-    <div className={cx("ap-root ap-shell", drawerOpen && "is-open", className)}>
+    <div className={cx("ap-root ap-shell", drawerOpen && "is-open", collapsed && desktop && "is-collapsed", className)}>
       <div className="ap-shell__scrim" onClick={() => setOpen(false)} aria-hidden />
       <div className="ap-shell__side" inert={!desktop && !open}>
         <div className="ap-shell__brand">
@@ -109,7 +162,23 @@ export function AppShell({ context, navLabel, nav, homeHref = "/", rootHref = "/
             <CloseIcon />
           </button>
         </div>
-        <nav className="ap-shell__nav" aria-label={navLabel}>
+        {user ? (
+          <div className="ap-shell__user">
+            <span className="ap-shell__avatar" aria-hidden>{initials(user.name)}</span>
+            <span className="ap-shell__who">
+              <span className="ap-shell__role">{user.role}</span>
+              <span className="ap-shell__name">{user.name}</span>
+            </span>
+          </div>
+        ) : null}
+        {desktop ? (
+          <button type="button" className="ap-shell__collapse" aria-label={collapsed ? "Agrandir le menu" : "Réduire le menu"} aria-expanded={!collapsed} onClick={toggleCollapsed}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+              <path d={collapsed ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"} />
+            </svg>
+          </button>
+        ) : null}
+        <nav className="ap-shell__nav" aria-label={navLabel} onPointerOver={placeTip} onFocus={placeTip}>
           {context ? <p className="ap-shell__context">{context}</p> : null}
           <Suspense fallback={<ShellLinks nav={nav} onNavigate={() => setOpen(false)} />}>
             <CurrentShellLinks nav={nav} rootHref={rootHref} onNavigate={() => setOpen(false)} />

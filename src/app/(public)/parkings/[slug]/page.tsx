@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { PageIntro } from "@/components/site/PageIntro";
+import Link from "next/link";
+import { accentTitle } from "@/components/ui/lib/accent-title";
 import { Section } from "@/components/site/Section";
 import { ParkingBookingBar } from "@/components/site/ParkingBookingBar";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -44,29 +45,39 @@ export default async function ParkingPage({ params }: PageProps<"/parkings/[slug
 
   return (
     <>
+      {/* Photo band under a transparent header, as on the home page and « Nos tarifs ». */}
+      <section className="ap-root acc-band pk-band" aria-labelledby="parking-title">
+        <div className="acc-band__bg" aria-hidden>
+          <Image src={assets.heroPhoto.src} width={assets.heroPhoto.width} height={assets.heroPhoto.height} alt="" sizes="100vw" quality={50} preload />
+        </div>
+        <div className="page-wrap auth-band__inner">
+          <nav aria-label="Fil d’Ariane" className="pk-crumbs">
+            <Link href="/">Accueil</Link>
+            <span aria-hidden>›</span>
+            <Link href={routes.parkings}>Nos parkings</Link>
+            <span aria-hidden>›</span>
+            <span aria-current="page">{p.name.replace(/^ALTERPARK\s+/, "")}</span>
+          </nav>
+          <h1 id="parking-title" className="display ap-display">{accentTitle(`${p.name} !`)}</h1>
+          <p className="pk-hero__airport">{p.airportName}</p>
+          <p className="auth-band__intro">{p.description}</p>
+          {bookable ? (
+            <div className="pk-hero__book">
+              <h2 className="ap-sr">Rechercher une place</h2>
+              <ParkingBookingBar parkingSlug={p.slug} offers={p.offers} />
+            </div>
+          ) : (
+            <div className="pk-hero__notice">
+              <Alert tone="info" title="Réserver ce parking">
+                <p>
+                  La réservation en ligne de ce parking n’est pas encore ouverte. Pour réserver ou pour toute question, <a className="text-primary underline" href={routes.contact}>contactez-nous</a>.
+                </p>
+              </Alert>
+            </div>
+          )}
+        </div>
+      </section>
       <JsonLd data={parkingSchema(p)} />
-      <PageIntro
-        title={p.name}
-        subtitle={p.airportName}
-        crumbs={[{ label: "Accueil", href: "/" }, { label: "Nos parkings", href: routes.parkings }, { label: p.city === "Roissy-en-France" ? "Paris-Roissy" : p.city, href: routes.parking(p.slug) }]}
-      >
-        <p>{p.description}</p>
-      </PageIntro>
-
-      {bookable ? (
-        <Section className="pt-0 lg:pt-0 xl:pt-0" labelledBy="booking-title">
-          <h2 id="booking-title" className="ap-sr">Rechercher une place</h2>
-          <ParkingBookingBar parkingSlug={p.slug} offers={p.offers} />
-        </Section>
-      ) : (
-        <Section className="pt-0 lg:pt-0 xl:pt-0">
-          <Alert tone="info" title="Réserver ce parking">
-            <p>
-              La réservation en ligne de ce parking n’est pas encore ouverte. Pour réserver ou pour toute question, <a className="text-primary underline" href={routes.contact}>contactez-nous</a>.
-            </p>
-          </Alert>
-        </Section>
-      )}
 
       {p.practicalInfo.length || p.address || p.phone ? (
         <Section labelledBy="infos-title" id="acces">

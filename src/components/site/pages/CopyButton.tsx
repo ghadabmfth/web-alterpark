@@ -4,12 +4,12 @@ import { useState } from "react";
 import { LineIcon } from "./LineIcon";
 
 /** Copies a text (e.g. the address for a GPS) and confirms it in a live region. */
-export function CopyButton({ text, label = "Copier l’adresse" }: { text: string; label?: string }) {
+export function CopyButton({ text, label = "Copier l’adresse", done: doneLabel = "Adresse copiée", className = "access-card__copy" }: { text: string; label?: string; done?: string; className?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
       type="button"
-      className="access-action"
+      className={className}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -21,7 +21,7 @@ export function CopyButton({ text, label = "Copier l’adresse" }: { text: strin
       }}
     >
       <LineIcon name="copy" />
-      <span aria-live="polite">{done ? "Adresse copiée" : label}</span>
+      <span aria-live="polite">{done ? doneLabel : label}</span>
     </button>
   );
 }
