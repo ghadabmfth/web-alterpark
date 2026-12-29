@@ -18,7 +18,7 @@ export function day(n: number): string {
  * 2.32:1, knowingly below WCAG AA. Only the colour-contrast rule skips these elements; every
  * other rule — and colour contrast everywhere else — still applies.
  */
-const ORANGE_FILLS = [".ap-btn--primary", ".ap-bk__bar", ".ap-bk__opt-badge", ".ap-pagination span[aria-current]", ".access-action--primary", '.access-sites a[aria-current="page"]', ".acc-countdown", ".acc-id__avatar"];
+const ORANGE_FILLS = [".ap-btn--primary", ".ap-bk__bar", ".ap-bk__opt-badge", ".ap-pagination span[aria-current]", ".access-tile--primary", '.access-sites a[aria-current="page"]', ".acc-countdown", ".acc-id__avatar"];
 
 export async function expectAccessible(page: Page, label: string) {
   const axe = () =>

@@ -18,6 +18,8 @@ export interface AccessSite {
   title: string;
   intro: string;
   heroImage: BrandImage;
+  /** Photo of the site shown in the destination card (only real photos of the site). */
+  photo?: { image: BrandImage; alt: string };
   /** Destination given to Google Maps / Waze. */
   destination: string;
   addressLines: string[];
@@ -103,7 +105,8 @@ export const ACCESS_SITES: AccessSite[] = [
     name: "ALTERPARK Nantes Atlantique",
     title: "Comment rejoindre Alterpark ? Accès à notre parking près de l’aéroport de Nantes !",
     intro: DISCLAIMER,
-    heroImage: assets.heroPhoto,
+    heroImage: assets.nantesCanopyPhoto,
+    photo: { image: assets.nantesCanopyPhoto, alt: "Le parking ALTERPARK Nantes Atlantique, entièrement couvert d’ombrières photovoltaïques" },
     destination: "1 Rue Dieudonné Costes, 44860 Saint-Aignan-de-Grandlieu",
     addressLines: [...siteContact.address],
     hours: "7 jours/7 et 24h/24",
