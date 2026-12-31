@@ -45,7 +45,7 @@ export default async function ParkingPage({ params }: PageProps<"/parkings/[slug
 
   return (
     <>
-      {/* Photo band under a transparent header, as on the home page and « Nos tarifs ». */}
+      {/* Photo band under a transparent header, as on the home page and « Nos parkings ». */}
       <section className="ap-root acc-band pk-band" aria-labelledby="parking-title">
         <div className="acc-band__bg" aria-hidden>
           <Image src={assets.heroPhoto.src} width={assets.heroPhoto.width} height={assets.heroPhoto.height} alt="" sizes="100vw" quality={50} preload />

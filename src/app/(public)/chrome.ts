@@ -9,7 +9,7 @@ export async function publicNav(): Promise<NavLink[]> {
   return [
     { label: "Accueil", href: routes.home },
     { label: "Comment ça marche ?", href: routes.howItWorks },
-    { label: "Nos tarifs", href: routes.parkings },
+    { label: "Nos parkings", href: routes.parkings },
     {
       label: "Services Plus",
       children: [
